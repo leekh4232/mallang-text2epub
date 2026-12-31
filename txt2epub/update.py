@@ -28,21 +28,24 @@ from pathlib import Path
 
 import truststore
 
-REPO = "leekh4232/hossam-text2epub"
+NAME = "mallang-text2epub"  # 명령과 파일, 설정 폴더에 쓰는 이름
+APP_NAME = "말랑말랑 Text2Epub"  # 화면과 앱 파일에 쓰는 이름
+REPO = f"leekh4232/{NAME}"
 # 로그인하지 않은 api.github.com 은 인터넷 주소마다 시간당 60번뿐이다. 바뀐 점을 읽을 때만 쓴다
 API_URL = f"https://api.github.com/repos/{REPO}/releases/tags/"
 PAGE_URL = f"https://github.com/{REPO}/releases/latest"
 _DOWNLOAD_PREFIX = f"https://github.com/{REPO}/releases/download/"
 # .github/workflows/build.yml 이 릴리스에 붙이는 파일 이름과 같아야 한다.
-# 그 워크플로는 v0.1.3 까지의 옛 이름(txt2epub-macos-arm64.zip 등) 첨부도 함께 올린다. 옛 판은 그 이름만 찾기 때문이다.
-ASSET_NAMES = {"darwin": "Hossam-Text2Epub-macos-arm64.zip", "win32": "Hossam-Text2Epub-windows-x64.exe"}
-APP_NAME = "Hossam Text2Epub"
+# 그 워크플로는 v0.2.8 까지의 판이 찾는 이름(Hossam-Text2Epub-…, v0.1.3 까지는 txt2epub-…)의 첨부도 함께 올린다.
+ASSET_NAMES = {"darwin": f"{NAME}-macos-arm64.zip", "win32": f"{NAME}-windows-x64.exe"}
 _MAC_APP = f"{APP_NAME}.app"  # zip 안의 앱 이름
-_MAC_BINARY = f"Contents/MacOS/{APP_NAME}"
+_MAC_BINARY = f"Contents/MacOS/{NAME}"
 _WIN_EXE = f"{APP_NAME}.exe"
 # 윈도우 업데이트가 옮겨 둔 옛 실행 파일. 배포한 적이 있는 이름과, 브라우저가 겹친 이름에 붙이는 (1) 만 인정한다
-_WIN_OLD_EXE = re.compile(r"(Hossam[ -]Text2Epub|txt2epub)(-windows-x64)?( \(\d+\))?\.exe\.old", re.IGNORECASE)
-CONFIG_DIR = Path.home() / ".config" / "txt2epub"  # 자동 설치한 pandoc 과 업데이트 오류 기록을 두는 곳
+_WIN_OLD_EXE = re.compile(r"(말랑말랑 Text2Epub|mallang-text2epub|Hossam[ -]Text2Epub|txt2epub)"
+                          r"(-windows-x64)?( \(\d+\))?\.exe\.old", re.IGNORECASE)
+_CASKROOM = Path("/opt/homebrew/Caskroom")
+CONFIG_DIR = Path.home() / ".config" / NAME  # 자동 설치한 pandoc 과 업데이트 오류 기록을 두는 곳
 
 
 class UpdateError(Exception):
@@ -115,7 +118,7 @@ def urlopen(req, timeout: float):
 
 
 def _http_get(url: str) -> bytes:
-    req = urllib.request.Request(url, headers={"User-Agent": "txt2epub",
+    req = urllib.request.Request(url, headers={"User-Agent": NAME,
                                                "Accept": "application/vnd.github+json"})
     with urlopen(req, timeout=15) as r:
         return r.read()
@@ -123,7 +126,7 @@ def _http_get(url: str) -> bytes:
 
 def _final_url(url: str) -> str:
     """넘겨주는 주소를 끝까지 따라간 주소."""
-    req = urllib.request.Request(url, headers={"User-Agent": "txt2epub"}, method="HEAD")
+    req = urllib.request.Request(url, headers={"User-Agent": NAME}, method="HEAD")
     with urlopen(req, timeout=15) as r:
         return r.geturl()
 
@@ -212,9 +215,10 @@ def verify(path: Path, asset: Asset) -> None:
         ok = zipfile.is_zipfile(path)
         if ok:
             with zipfile.ZipFile(path) as z:
-                ok = f"{_MAC_APP}/{_MAC_BINARY}" in z.namelist()
+                # 맥의 ditto 로 만든 zip 에서는 한글 앱 이름이 깨져 읽힐 수 있어 그 뒤만 본다
+                ok = any(name.endswith(f".app/{_MAC_BINARY}") for name in z.namelist())
         if not ok:
-            raise UpdateError("받은 파일이 Hossam Text2Epub 앱을 담은 zip 이 아닙니다.")
+            raise UpdateError("받은 파일이 말랑말랑 Text2Epub 앱을 담은 zip 이 아닙니다.")
     elif asset.name.endswith(".exe"):
         with path.open("rb") as f:
             if f.read(2) != b"MZ":
@@ -228,7 +232,7 @@ def download(asset: Asset, folder: Path, progress=None, cancelled=None, opener=u
     """
     folder.mkdir(parents=True, exist_ok=True)
     path = folder / asset.name
-    req = urllib.request.Request(asset.url, headers={"User-Agent": "txt2epub"})
+    req = urllib.request.Request(asset.url, headers={"User-Agent": NAME})
     try:
         with opener(req, timeout=30) as r, path.open("wb") as f:
             done = 0
@@ -290,9 +294,22 @@ def _writable(folder: Path) -> bool:
         return False
 
 
+def _package_managed(target: Path, platform: str) -> bool:
+    """Scoop 이나 Homebrew 로 설치한 앱인지."""
+    if platform == "win32":
+        return os.path.isfile(target.parent / "install.json")  # Scoop 이 앱 폴더에 두는 파일
+    return any(link.resolve() == target.resolve() for link in _CASKROOM.glob("*text2epub/*/*.app"))
+
+
 def installed_path(target: Path, platform: str | None = None) -> Path:
-    """업데이트한 앱을 놓을 자리. target 과 같은 폴더에 정해진 이름으로 놓는다(옛 이름이면 새 이름으로 바뀐다)."""
-    return target.with_name(_WIN_EXE if (platform or sys.platform) == "win32" else _MAC_APP)
+    """업데이트한 앱을 놓을 자리. target 과 같은 폴더에 정해진 이름으로 놓는다(옛 이름이면 새 이름으로 바뀐다).
+
+    Scoop 과 Homebrew 는 설치할 때의 파일 이름으로 앱을 찾아 실행하고 지우므로, 그쪽으로 설치한 앱은 이름을 그대로 둔다.
+    """
+    platform = platform or sys.platform
+    if _package_managed(target, platform):
+        return target
+    return target.with_name(_WIN_EXE if platform == "win32" else _MAC_APP)
 
 
 def error_file() -> Path:
@@ -376,7 +393,7 @@ def _ps(value) -> str:
 def mac_script(app: Path, archive: Path, pid: int, work: Path, error: Path, relaunch: bool = True) -> str:
     """맥용 보조 스크립트(sh). 앱이 끝나기를 기다렸다가 zip 을 풀어 .app 을 바꾸고 다시 연다.
 
-    새 앱은 같은 폴더의 정해진 이름(DEST)에 놓으므로, 옛 이름(txt2epub.app)의 앱은 새 이름으로 바뀐다.
+    새 앱은 같은 폴더의 정해진 이름(DEST)에 놓으므로, 옛 이름의 앱은 새 이름으로 바뀐다.
     """
     return f"""#!/bin/sh
 APP={_sh(app)}
@@ -503,4 +520,4 @@ def start_install(target: Path, downloaded: Path, pid: int | None = None, platfo
 
 def work_dir() -> Path:
     """받은 파일과 보조 스크립트를 둘 임시 폴더."""
-    return Path(tempfile.mkdtemp(prefix="txt2epub-update-"))
+    return Path(tempfile.mkdtemp(prefix=f"{NAME}-update-"))

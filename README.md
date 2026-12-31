@@ -1,18 +1,18 @@
-# Hossam Text2Epub
+# 말랑말랑 Text2Epub
 
 소설 txt 원고의 권·장·회차 제목을 찾아 목차를 만들고, 표지와 글꼴을 담은 EPUB 전자책으로 바꾸는 프로그램입니다. macOS 와 Windows 에서 쓸 수 있습니다. 변환은 내 컴퓨터에서 하고, 원고를 어디에도 올리지 않습니다.
 
-- 소개 페이지: <https://hossam.kr/apps/hossam-text2epub/>
-- 사용법 매뉴얼: <https://hossam.kr/apps/hossam-text2epub/manual.html> (그림과 예제 파일로 따라 하기)
-- 내려받기: [최신 릴리스](https://github.com/leekh4232/hossam-text2epub/releases/latest)
+- 소개 페이지: <https://hossam.kr/apps/mallang-text2epub/>
+- 사용법 매뉴얼: <https://hossam.kr/apps/mallang-text2epub/manual.html> (그림과 예제 파일로 따라 하기)
+- 내려받기: [최신 릴리스](https://github.com/leekh4232/mallang-text2epub/releases/latest)
 
 본인이 권리를 가졌거나 변환이 허용된 원고에만 사용해 주세요.
 
-![Hossam Text2Epub 창](docs/assets/screen-main.png)
+![말랑말랑 Text2Epub 창](docs/assets/screen-main.png)
 
 ## AI로 쓰기
 
-Claude Code 같은 AI 에이전트에 말로 부탁해 원고 정리, EPUB 변환, 완성한 책 점검까지 맡길 수 있습니다. 원고를 읽고 바꾸는 일은 Hossam Text2Epub 가 하므로, AI 가 소설 본문을 통째로 읽지 않아도 됩니다. 그만큼 AI 사용량이 줄어듭니다.
+Claude Code 같은 AI 에이전트에 말로 부탁해 원고 정리, EPUB 변환, 완성한 책 점검까지 맡길 수 있습니다. 원고를 읽고 바꾸는 일은 말랑말랑 Text2Epub 가 하므로, AI 가 소설 본문을 통째로 읽지 않아도 됩니다. 그만큼 AI 사용량이 줄어듭니다.
 
 이렇게 부탁하면 됩니다.
 
@@ -22,7 +22,7 @@ Claude Code 같은 AI 에이전트에 말로 부탁해 원고 정리, EPUB 변�
 
 ### 소통 방식
 
-- AI 가 명령줄(글자로 프로그램을 실행하는 방식)로 Hossam Text2Epub 를 실행하고, 화면에 나온 짧은 결과와 결과 JSON 파일을 읽습니다.
+- AI 가 명령줄(글자로 프로그램을 실행하는 방식)로 말랑말랑 Text2Epub 를 실행하고, 화면에 나온 짧은 결과와 결과 JSON 파일을 읽습니다.
 - Claude Code 처럼 내 컴퓨터에서 명령을 실행할 수 있는 AI 에이전트면 됩니다. 명령을 실행하지 못하는 웹 채팅에서는 쓸 수 없습니다.
 - MCP(AI 프로그램에 도구를 연결하는 규격)는 지원하지 않습니다. 따로 등록할 것 없이, 프로그램을 설치하고 AI 에게 이 README 주소를 알려 주면 됩니다.
 - 변환할 때 프로그램 창이 잠깐 열렸다가 끝나면 닫힙니다. 원고 정리와 점검은 창 없이 합니다.
@@ -47,24 +47,24 @@ Claude Code 같은 AI 에이전트에 말로 부탁해 원고 정리, EPUB 변�
 
 ### macOS
 
-- [Hossam-Text2Epub-macos-arm64.zip](https://github.com/leekh4232/hossam-text2epub/releases/latest/download/Hossam-Text2Epub-macos-arm64.zip)
+- [mallang-text2epub-macos-arm64.zip](https://github.com/leekh4232/mallang-text2epub/releases/latest/download/mallang-text2epub-macos-arm64.zip)
 - Apple Silicon(M1 이후) Mac 전용입니다. 인텔 Mac 에서는 실행되지 않습니다.
 - macOS 14.4 이상에서 실행됩니다.
 
 ### Windows
 
-- [Hossam-Text2Epub-windows-x64.exe](https://github.com/leekh4232/hossam-text2epub/releases/latest/download/Hossam-Text2Epub-windows-x64.exe)
+- [mallang-text2epub-windows-x64.exe](https://github.com/leekh4232/mallang-text2epub/releases/latest/download/mallang-text2epub-windows-x64.exe)
 - Windows 10·11 64비트용입니다. 설치 과정 없이 바로 실행하는 파일 하나입니다.
 
 ### pandoc
 
 - 변환에는 [pandoc](https://pandoc.org/) 이 필요합니다. 프로그램에 함께 넣지 않았습니다.
-- 컴퓨터에 pandoc 이 없으면 프로그램이 알려 줍니다. 「자동 설치」를 누르면 [pandoc 공식 릴리스](https://github.com/jgm/pandoc/releases)에서 실행 파일을 받아 `~/.config/txt2epub/bin` 에 둡니다. 관리자 권한은 필요 없습니다.
+- 컴퓨터에 pandoc 이 없으면 프로그램이 알려 줍니다. 「자동 설치」를 누르면 [pandoc 공식 릴리스](https://github.com/jgm/pandoc/releases)에서 실행 파일을 받아 `~/.config/mallang-text2epub/bin` 에 둡니다. 관리자 권한은 필요 없습니다.
 - 직접 설치한 pandoc 이 있으면 그것을 씁니다. 여러 개가 있으면 가장 새 버전을 고르고, 「도구」 메뉴의 「pandoc 직접 지정…」으로 바꿀 수 있습니다.
 
 ## 설치와 첫 실행
 
-Hossam Text2Epub 는 유료 개발자 인증서로 서명하지 않았습니다. 그래서 처음 열 때 운영체제가 경고를 띄웁니다. 아래 방법으로 한 번만 넘기면 됩니다.
+말랑말랑 Text2Epub 는 유료 개발자 인증서로 서명하지 않았습니다. 그래서 처음 열 때 운영체제가 경고를 띄웁니다. 아래 방법으로 한 번만 넘기면 됩니다.
 
 ### Homebrew로 설치
 
@@ -77,8 +77,8 @@ Hossam Text2Epub 는 유료 개발자 인증서로 서명하지 않았습니다.
 이어서 앱을 설치함. 서명이 없는 앱이라 처음 열기 전에 둘째 명령을 한 번 실행함. 이 명령은 macOS의 확인 절차를 건너뛰므로 이 방법으로 받은 앱에만 써야 함
 
 ```sh
-brew install --cask leekh4232/tap/hossam-text2epub
-xattr -dr com.apple.quarantine "/Applications/Hossam Text2Epub.app"
+brew install --cask leekh4232/tap/mallang-text2epub
+xattr -dr com.apple.quarantine "/Applications/말랑말랑 Text2Epub.app"
 ```
 
 직접 받은 앱이 「응용 프로그램」 폴더에 있으면 설치가 멈춤. 앱을 끝내고 휴지통으로 옮긴 뒤 다시 설치함. 설정은 남음
@@ -97,7 +97,7 @@ Invoke-RestMethod -Uri https://get.scoop.sh | Invoke-Expression
 ```powershell
 scoop install git
 scoop bucket add hossam https://github.com/leekh4232/scoop-bucket
-scoop install hossam/hossam-text2epub
+scoop install hossam/mallang-text2epub
 ```
 
 직접 받은 앱을 쓰고 있었다면 앱을 끝내고 Scoop으로 설치한 뒤 이전 파일을 지움. 설정은 그대로 이어짐
@@ -105,34 +105,34 @@ scoop install hossam/hossam-text2epub
 ### 업데이트와 삭제
 
 - 맥 업데이트: 앱 안의 자동 업데이트
-- 맥 삭제: `brew uninstall --cask hossam-text2epub`
-- 윈도우 업데이트: 앱을 완전히 끝낸 뒤 `scoop update`, `scoop update hossam-text2epub` 실행. 앱 안의 자동 업데이트도 가능. 앱 안에서 업데이트하면 `scoop list`에는 다음 `scoop update` 때까지 이전 버전으로 표시
-- 윈도우 삭제: `scoop uninstall hossam-text2epub`
+- 맥 삭제: `brew uninstall --cask mallang-text2epub`
+- 윈도우 업데이트: 앱을 완전히 끝낸 뒤 `scoop update`, `scoop update mallang-text2epub` 실행. 앱 안의 자동 업데이트도 가능. 앱 안에서 업데이트하면 `scoop list`에는 다음 `scoop update` 때까지 이전 버전으로 표시
+- 윈도우 삭제: `scoop uninstall mallang-text2epub`
 
 지우기 전에 앱을 끝냄. 설정은 지워지지 않음
 
 ### macOS에서 직접 받은 파일
 
-1. 받은 `Hossam-Text2Epub-macos-arm64.zip` 을 더블클릭해 풉니다.
-2. `Hossam Text2Epub.app` 을 「응용 프로그램」 폴더로 옮깁니다. 이 폴더에 두어야 자동 업데이트가 됩니다.
+1. 받은 `mallang-text2epub-macos-arm64.zip` 을 더블클릭해 풉니다.
+2. `말랑말랑 Text2Epub.app` 을 「응용 프로그램」 폴더로 옮깁니다. 이 폴더에 두어야 자동 업데이트가 됩니다.
 3. 앱을 엽니다. 열 수 없다는 경고가 뜨면 「완료」를 눌러 닫습니다.
 4. 「시스템 설정 → 개인정보 보호 및 보안」을 열고 아래쪽의 「그래도 열기」를 누릅니다. 다음부터는 그냥 열립니다.
 
 터미널이 편하면 3·4번 대신 아래 명령을 한 번 실행해도 됩니다.
 
 ```sh
-xattr -dr com.apple.quarantine "/Applications/Hossam Text2Epub.app"
+xattr -dr com.apple.quarantine "/Applications/말랑말랑 Text2Epub.app"
 ```
 
 ### Windows에서 직접 받은 파일
 
-1. 받은 `Hossam-Text2Epub-windows-x64.exe` 를 원하는 폴더에 두고 이름을 `Hossam Text2Epub.exe` 로 바꿉니다. 바꾸지 않아도 첫 자동 업데이트 때 이 이름으로 바뀝니다.
+1. 받은 `mallang-text2epub-windows-x64.exe` 를 원하는 폴더에 두고 이름을 `말랑말랑 Text2Epub.exe` 로 바꿉니다. 바꾸지 않아도 첫 자동 업데이트 때 이 이름으로 바뀝니다.
 2. 파일을 실행합니다. 「Windows의 PC 보호」 창이 뜨면 「추가 정보」를 누릅니다.
 3. 「실행」을 누릅니다. 다음부터는 그냥 열립니다.
 
 ## 사용 방법
 
-설치부터 화면을 하나씩 보며 따라 하려면 [사용법 매뉴얼](https://hossam.kr/apps/hossam-text2epub/manual.html)을 보세요. 실습용 예제 파일도 함께 있습니다. 0.2.1부터는 창 오른쪽 위의 「도움말」을 눌러도 열립니다.
+설치부터 화면을 하나씩 보며 따라 하려면 [사용법 매뉴얼](https://hossam.kr/apps/mallang-text2epub/manual.html)을 보세요. 실습용 예제 파일도 함께 있습니다. 0.2.1부터는 창 오른쪽 위의 「도움말」을 눌러도 열립니다.
 
 ### 화면에서 변환
 
@@ -167,14 +167,14 @@ txt 원고에서 아래와 같은 제목 줄을 찾아 권·장·회차 제목�
 
 스크립트나 AI 에이전트는 아래 명령으로 프로그램을 실행합니다. 실행 파일의 위치는 아래와 같습니다.
 
-- macOS: `/Applications/Hossam Text2Epub.app/Contents/MacOS/Hossam Text2Epub`
-- Windows: 내려받아 둔 `Hossam Text2Epub.exe`
+- macOS: `/Applications/말랑말랑 Text2Epub.app/Contents/MacOS/mallang-text2epub`
+- Windows: 내려받아 둔 `말랑말랑 Text2Epub.exe`
 - 소스: `python -m txt2epub`
 
 ### 변환기
 
 ```sh
-txt2epub --input 책.md --cover cover.png --auto --close-on-done --result-json 결과.json
+mallang-text2epub --input 책.md --cover cover.png --auto --close-on-done --result-json 결과.json
 ```
 
 | 인자 | 하는 일 |
@@ -218,7 +218,7 @@ txt2epub --input 책.md --cover cover.png --auto --close-on-done --result-json �
 Windows 실행 파일은 창 프로그램이라 콘솔에 바로 출력하지 않습니다. 출력은 파일이나 파이프로 받습니다.
 
 ```bat
-"Hossam Text2Epub.exe" --check > check.txt
+"말랑말랑 Text2Epub.exe" --check > check.txt
 ```
 
 ### 원고 도구
@@ -227,14 +227,14 @@ Windows 실행 파일은 창 프로그램이라 콘솔에 바로 출력하지 �
 
 ```sh
 # txt 원고를 목차 제목이 붙은 md 로 바꿉니다
-txt2epub txt2md 원고.txt [출력.md] --title "도서명" --author "작가"
-txt2epub txt2md 원고.txt --analyze
+mallang-text2epub txt2md 원고.txt [출력.md] --title "도서명" --author "작가"
+mallang-text2epub txt2md 원고.txt --analyze
 
 # 권마다 나뉜 txt 를 하나로 합칩니다 (UTF-8, CP949, UTF-16 을 알아서 읽습니다)
-txt2epub merge_txt 폴더 -o 병합.txt --mark-volumes
+mallang-text2epub merge_txt 폴더 -o 병합.txt --mark-volumes
 
 # 완성한 EPUB 의 구조·메타데이터·목차·표지·글꼴을 점검합니다
-txt2epub check_epub 책.epub --title "도서명" --author "작가" --toc 4 --cover
+mallang-text2epub check_epub 책.epub --title "도서명" --author "작가" --toc 4 --cover
 ```
 
 `txt2md` 와 `merge_txt` 는 출력 파일이 이미 있으면 덮어쓰지 않고 종료 코드 1 로 멈춥니다. 다시 만들 때는 `--overwrite` 를 더합니다. 원고 파일과 같은 이름으로는 `--overwrite` 를 주어도 저장하지 않습니다.
@@ -246,8 +246,8 @@ txt2epub check_epub 책.epub --title "도서명" --author "작가" --toc 4 --cov
 파이썬 3.11 이상이 필요합니다.
 
 ```sh
-git clone https://github.com/leekh4232/hossam-text2epub.git
-cd hossam-text2epub
+git clone https://github.com/leekh4232/mallang-text2epub.git
+cd mallang-text2epub
 python -m venv .venv
 . .venv/bin/activate        # Windows: .venv\Scripts\activate
 pip install -e ".[dev]"
@@ -276,7 +276,7 @@ python -m txt2epub
 - 적은 글과 함께 보내는 정보: 앱 이름과 버전, 운영체제 이름과 버전뿐
 - 로그인: 처음 보낼 때 브라우저에서 하는 GitHub 로그인
 - 로그인 정보의 보관: macOS 키체인이나 Windows 자격 증명 관리자에만 저장, 쓸 수 없으면 앱이 켜져 있는 동안만 기억
-- 보내지 못한 글: `~/.config/txt2epub/feedback-draft.json` 에 남겨 다음에 이어 쓰기, 등록하면 삭제
+- 보내지 못한 글: `~/.config/mallang-text2epub/feedback-draft.json` 에 남겨 다음에 이어 쓰기, 등록하면 삭제
 
 ## 개발
 
@@ -296,20 +296,15 @@ pyinstaller --noconfirm txt2epub.spec
 python tools/check_build.py
 ```
 
-- macOS 에서는 `dist/Hossam Text2Epub.app`, Windows 에서는 `dist/Hossam Text2Epub.exe` 가 만들어집니다. 각 OS 의 실행 파일은 그 OS 에서만 만들 수 있습니다.
+- macOS 에서는 `dist/말랑말랑 Text2Epub.app`, Windows 에서는 `dist/mallang-text2epub.exe` 가 만들어집니다. 각 OS 의 실행 파일은 그 OS 에서만 만들 수 있습니다.
 - Windows 에서는 빌드할 때 PyInstaller 부트로더도 소스에서 다시 만들므로 Visual Studio C++ 빌드 도구가 필요합니다. 백신이 임시 파일을 붙잡고 있을 때 「Failed to remove temporary directory」 경고 창이 떠서 프로그램이 끝나지 않는 문제를 막습니다(`tools/quiet_bootloader.py`).
 - `tools/check_build.py` 는 빌드한 프로그램을 실제로 실행해 자체 점검, 명령줄 변환, 원고 도구를 확인합니다.
 - 경로에 대괄호(`[`, `]`)가 들어 있는 폴더에서 빌드하면 실행할 때 `No module named '_pyi_rth_utils'` 오류가 납니다. 대괄호가 없는 경로로 복사해 빌드하세요.
 - `v` 로 시작하는 태그를 push 하면 GitHub Actions 의 `build` 워크플로가 두 OS 에서 테스트·빌드·점검을 한 뒤 결과를 릴리스에 첨부합니다. Actions 화면에서 수동으로 실행하면 빌드만 확인합니다.
-- 릴리스를 낼 때마다 자동 업데이트가 받는 두 파일의 `.sha256` 을 손으로 만들어 붙입니다. 워크플로는 아직 이 파일을 만들지 않습니다. 앱은 받은 파일을 이 해시로 확인하고, 없으면 `api.github.com` 이 알려 주는 해시를 씁니다. 그때 조회 한도(인터넷 주소마다 시간당 60번)에 막히면 스스로 바꾸지 못하고 릴리스 페이지로 안내합니다.
-
-```sh
-gh release download vX.Y.Z -p 'Hossam-Text2Epub-*'
-for f in Hossam-Text2Epub-macos-arm64.zip Hossam-Text2Epub-windows-x64.exe; do shasum -a 256 "$f" > "$f.sha256"; done
-gh release upload vX.Y.Z Hossam-Text2Epub-*.sha256
-```
-
-- 자동 업데이트는 릴리스의 태그(`vX.Y.Z`)를 `txt2epub/__init__.py` 의 `__version__` 과 비교하고, 첨부 파일을 `Hossam-Text2Epub-macos-arm64.zip`, `Hossam-Text2Epub-windows-x64.exe` 라는 이름으로 찾습니다. 받은 앱은 원래 있던 폴더에 `Hossam Text2Epub.app` · `Hossam Text2Epub.exe` 라는 이름으로 놓습니다. v0.1.3 까지의 판은 옛 이름 `txt2epub-macos-arm64.zip`, `txt2epub-windows-x64.exe` 만 찾으므로 워크플로가 같은 판을 옛 이름(맥은 `txt2epub.app` 으로 따로 빌드)으로도 첨부합니다. 릴리스를 낼 때는 `__version__` 과 `pyproject.toml` 의 버전을 태그와 같게 올리고, 첨부 파일 이름은 바꾸지 않습니다. 태그와 버전이 다르면 워크플로가 실패합니다.
+- 워크플로는 첨부 파일마다 `<파일>.sha256` 도 만들어 붙입니다. 앱은 받은 파일을 이 해시로 확인하고, 없으면 `api.github.com` 이 알려 주는 해시를 씁니다. 둘 다 읽지 못하면 스스로 바꾸지 않고 릴리스 페이지로 안내합니다.
+- 자동 업데이트는 릴리스의 태그(`vX.Y.Z`)를 `txt2epub/__init__.py` 의 `__version__` 과 비교하고, 첨부 파일을 `mallang-text2epub-macos-arm64.zip`, `mallang-text2epub-windows-x64.exe` 라는 이름으로 찾습니다. 받은 앱은 원래 있던 폴더에 `말랑말랑 Text2Epub.app` · `말랑말랑 Text2Epub.exe` 라는 이름으로 놓습니다. Homebrew 와 Scoop 으로 설치한 앱은 그 프로그램이 파일 이름으로 앱을 찾으므로 이름을 그대로 둡니다.
+- v0.1.4 ~ v0.2.8 은 `Hossam-Text2Epub-…`, v0.1.3 까지는 `txt2epub-…` 라는 이름의 파일만 찾습니다. 워크플로가 같은 판을 그 이름으로도 첨부하며, 맥은 zip 안의 앱 이름도 맞게 따로 빌드합니다. 첨부 파일 이름은 바꾸거나 빼지 않습니다.
+- 릴리스를 낼 때는 `__version__` 과 `pyproject.toml` 의 버전을 태그와 같게 올립니다. 태그와 버전이 다르면 워크플로가 실패합니다.
 
 ```sh
 git tag v0.1.0
@@ -334,7 +329,7 @@ EPUB 에 담는 글꼴 세 가지를 프로그램에 넣었습니다. 모두 SIL
 
 ### pandoc
 
-EPUB 변환은 [pandoc](https://pandoc.org/)(GPL-2.0-or-later)이 합니다. Hossam Text2Epub 는 pandoc 을 함께 배포하지 않고, 컴퓨터에 설치된 pandoc 을 별도 프로그램으로 실행합니다. 「자동 설치」는 pandoc 공식 릴리스의 파일을 그대로 받습니다.
+EPUB 변환은 [pandoc](https://pandoc.org/)(GPL-2.0-or-later)이 합니다. 말랑말랑 Text2Epub 는 pandoc 을 함께 배포하지 않고, 컴퓨터에 설치된 pandoc 을 별도 프로그램으로 실행합니다. 「자동 설치」는 pandoc 공식 릴리스의 파일을 그대로 받습니다.
 
 ### Qt for Python
 
@@ -342,4 +337,4 @@ EPUB 변환은 [pandoc](https://pandoc.org/)(GPL-2.0-or-later)이 합니다. Hos
 
 ### 라이선스
 
-Hossam Text2Epub 의 소스는 MIT 라이선스를 따릅니다. 자세한 내용은 [LICENSE](LICENSE)에 있습니다. 위에 적은 글꼴과 스타일시트는 각자의 라이선스를 따릅니다.
+말랑말랑 Text2Epub 의 소스는 MIT 라이선스를 따릅니다. 자세한 내용은 [LICENSE](LICENSE)에 있습니다. 위에 적은 글꼴과 스타일시트는 각자의 라이선스를 따릅니다.

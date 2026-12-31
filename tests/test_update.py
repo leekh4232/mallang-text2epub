@@ -123,11 +123,12 @@ def test_pick_asset_per_os():
 def test_asset_and_app_names_match_the_build():
     root = Path(__file__).parent.parent
     workflow = (root / ".github/workflows/build.yml").read_text(encoding="utf-8")
-    # v0.1.3 까지의 판이 찾는 옛 이름 첨부도 함께 올린다
-    for name in (*U.ASSET_NAMES.values(), "txt2epub-macos-arm64.zip", "txt2epub-windows-x64.exe"):
+    # 앞 판이 찾는 이름의 첨부도 함께 올린다
+    for name in (*U.ASSET_NAMES.values(), "Hossam-Text2Epub-macos-arm64.zip", "Hossam-Text2Epub-windows-x64.exe",
+                 "txt2epub-macos-arm64.zip", "txt2epub-windows-x64.exe"):
         assert name in workflow
     spec = (root / "txt2epub.spec").read_text(encoding="utf-8")
-    assert f'"TXT2EPUB_EXE_NAME", "{U.APP_NAME}"' in spec and 'name=f"{name}.app"' in spec
+    assert f'legacy or "{U.NAME}"' in spec and f"legacy or '{U.APP_NAME}'" in spec
 
 
 def test_latest_tag_follows_redirects_to_the_end(monkeypatch):
@@ -219,7 +220,7 @@ class FakeResponse(io.BytesIO):
 def app_zip() -> bytes:
     buf = io.BytesIO()
     with zipfile.ZipFile(buf, "w") as z:
-        z.writestr("Hossam Text2Epub.app/Contents/MacOS/Hossam Text2Epub", "#!/bin/sh\n")
+        z.writestr(f"{U.APP_NAME}.app/Contents/MacOS/{U.NAME}", "#!/bin/sh\n")
     return buf.getvalue()
 
 
@@ -303,9 +304,28 @@ def test_install_target_needs_write_permission(tmp_path, monkeypatch):
 
 
 def test_installed_path_uses_the_app_name_in_the_same_folder():
-    assert U.installed_path(Path("/Apps/txt2epub.app"), "darwin") == Path("/Apps/Hossam Text2Epub.app")
-    assert U.installed_path(Path("/Apps/Hossam Text2Epub.app"), "darwin") == Path("/Apps/Hossam Text2Epub.app")
-    assert U.installed_path(Path("C:/a/txt2epub-windows-x64.exe"), "win32") == Path("C:/a/Hossam Text2Epub.exe")
+    for name in ("txt2epub", "Hossam Text2Epub", "말랑말랑 Text2Epub"):
+        assert U.installed_path(Path(f"/Apps/{name}.app"), "darwin") == Path("/Apps/말랑말랑 Text2Epub.app")
+    assert U.installed_path(Path("C:/a/Hossam-Text2Epub-windows-x64.exe"), "win32") == Path("C:/a/말랑말랑 Text2Epub.exe")
+
+
+def test_installed_path_keeps_the_name_known_to_scoop_and_homebrew(tmp_path, monkeypatch):
+    exe = tmp_path / "scoop" / "Hossam Text2Epub.exe"
+    exe.parent.mkdir()
+    (exe.parent / "install.json").write_text("{}")
+    assert U.installed_path(exe, "win32") == exe
+
+    monkeypatch.setattr(U, "_CASKROOM", tmp_path / "Caskroom")
+    app = tmp_path / "Applications" / "Hossam Text2Epub.app"
+    app.mkdir(parents=True)
+    assert U.installed_path(app, "darwin").name == "말랑말랑 Text2Epub.app"
+    link = tmp_path / "Caskroom" / "hossam-text2epub" / "0.2.8" / app.name
+    link.parent.mkdir(parents=True)
+    try:
+        link.symlink_to(app)
+    except OSError:
+        pytest.skip("이 윈도우 계정은 심볼릭 링크를 만들 수 없다")
+    assert U.installed_path(app, "darwin") == app
 
 
 def test_take_error_reads_once():
@@ -316,7 +336,8 @@ def test_take_error_reads_once():
 
 
 def test_remove_old_exes_touches_only_files_left_by_updates(tmp_path):
-    left = ["Hossam-Text2Epub-windows-x64.exe.old", "Hossam-Text2Epub-windows-x64 (1).exe.old",
+    left = ["말랑말랑 Text2Epub.exe.old", "mallang-text2epub-windows-x64.exe.old",
+            "Hossam-Text2Epub-windows-x64.exe.old", "Hossam-Text2Epub-windows-x64 (1).exe.old",
             "Hossam Text2Epub.exe.old", "txt2epub-windows-x64.exe.old", "txt2epub.exe.old"]
     others = ["Hossam Text2Epub.exe", "Hossam Viewer.exe.old", "내 Hossam Text2Epub.exe.old", "txt2epub.old", "원고.txt.old"]
     for name in left + others:
@@ -369,7 +390,7 @@ def test_windows_script_waits_replaces_restores_and_relaunches():
     s = U.windows_script(PureWindowsPath(r"C:\Users\O'Neil\앱\txt2epub.exe"), PureWindowsPath(r"C:\Temp\new.exe"), 4321,
                          PureWindowsPath(r"C:\cfg\update-error.txt"))
     assert "$exe = 'C:\\Users\\O''Neil\\앱\\txt2epub.exe'" in s  # 작은따옴표는 두 번 써서 넘긴다
-    assert "$dest = 'C:\\Users\\O''Neil\\앱\\Hossam Text2Epub.exe'" in s  # 새 이름으로 놓는다
+    assert "$dest = 'C:\\Users\\O''Neil\\앱\\말랑말랑 Text2Epub.exe'" in s  # 새 이름으로 놓는다
     assert "Get-Process -Id 4321" in s
     order = [s.index(x) for x in ("Get-Process -Id", "Move-Item -LiteralPath $exe -Destination $old",
                                   "Move-Item -LiteralPath $new -Destination $dest",
@@ -416,7 +437,7 @@ def test_windows_script_replaces_exe(tmp_path):
 
 @win_only
 def test_windows_script_waits_for_the_app_to_exit(tmp_path):
-    installed = tmp_path / "Hossam Text2Epub.exe"
+    installed = tmp_path / "말랑말랑 Text2Epub.exe"
     installed.write_bytes(b"MZ old")
     new = tmp_path / "work" / WIN
     new.parent.mkdir()
@@ -468,7 +489,7 @@ def shared_folder(tmp_path) -> Path:
 
 @win_only
 def test_windows_script_gives_the_new_exe_the_permissions_of_its_folder(shared_folder):
-    installed = shared_folder / "Hossam Text2Epub.exe"
+    installed = shared_folder / "말랑말랑 Text2Epub.exe"
     installed.write_bytes(b"MZ old")
     inherited = U._dacl(installed)
     new = U.work_dir() / WIN
@@ -514,7 +535,7 @@ def test_windows_script_restores_old_exe_when_new_one_is_missing(tmp_path):
 def fake_app(folder: Path, text: str, name: str = U.APP_NAME) -> Path:
     """version.txt 로 어느 쪽인지 알아볼 수 있는 가짜 앱."""
     app = folder / f"{name}.app"
-    binary = app / "Contents" / "MacOS" / name
+    binary = app / "Contents" / "MacOS" / (U.NAME if name == U.APP_NAME else name)
     binary.parent.mkdir(parents=True)
     binary.write_text("#!/bin/sh\n")
     binary.chmod(0o755)
@@ -542,7 +563,7 @@ def test_mac_script_replaces_app(tmp_path):
     assert p.wait(timeout=60) == 0, (work / "update.log").read_text()
     dest = U.installed_path(installed, "darwin")
     assert (dest / "version.txt").read_text() == "new"
-    assert os.access(dest / "Contents" / "MacOS" / U.APP_NAME, os.X_OK)
+    assert os.access(dest / "Contents" / "MacOS" / U.NAME, os.X_OK)
     assert not installed.exists() and not Path(f"{installed}.old").exists() and not archive.exists()
     assert U.take_error() == ""
 

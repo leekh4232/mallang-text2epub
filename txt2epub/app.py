@@ -1,6 +1,6 @@
 """Markdown/TXT → EPUB 변환기 (pandoc GUI, PySide6 · macOS·Windows)
 
-- pandoc 설치 여부 확인, 없으면 자동 설치(공식 최신판을 ~/.config/txt2epub/bin 에 받음)·설치 페이지·설치 파일 실행 제공
+- pandoc 설치 여부 확인, 없으면 자동 설치(공식 최신판을 ~/.config/mallang-text2epub/bin 에 받음)·설치 페이지·설치 파일 실행 제공
 - pandoc-works.bat 의 값을 기본값으로 사용
 - style.css 와 글꼴을 프로그램에 내장 (사용자 지정 파일로 교체 가능)
 - 새 버전이 나오면 알리고, 받아서 바꾼 뒤 다시 실행 (update.py)
@@ -37,16 +37,16 @@ import zipfile
 from html import escape
 from pathlib import Path, PureWindowsPath
 
-from . import __version__, single, txt2md, update
+from . import __version__, carry_over, single, txt2md, update
 
-APP_TITLE = 'Hossam Text2Epub'
+APP_TITLE = update.APP_NAME
 PANDOC_INSTALL_URL = 'https://pandoc.org/installing.html'
-MANUAL_URL = 'https://hossam.kr/apps/hossam-text2epub/manual.html'
+MANUAL_URL = 'https://hossam.kr/apps/mallang-text2epub/manual.html'
 RES_DIR = Path(__file__).resolve().parent / 'resources'
 PANDOC_DIR = update.CONFIG_DIR / 'bin'   # 자동 설치한 pandoc 위치
-# 이 프로그램이 text-to-epub 스킬 안에 있던 때 자동 설치한 pandoc 도 찾아 쓴다
-OLD_PANDOC_DIR = Path.home() / '.config' / 'text-to-epub' / 'bin'
-UA = {'User-Agent': 'txt2epub'}
+# 0.2.8 까지의 판과, 이 프로그램이 text-to-epub 스킬 안에 있던 때 자동 설치한 pandoc 도 찾아 쓴다
+OLD_PANDOC_DIRS = (carry_over.OLD_CONFIG_DIR / 'bin', Path.home() / '.config' / 'text-to-epub' / 'bin')
+UA = {'User-Agent': update.NAME}
 
 # --- pandoc-works.bat 에 명시된 값 (기본값) ---
 BAT_DEFAULTS = {
@@ -105,7 +105,7 @@ def find_pandoc(custom=None):
     w = shutil.which('pandoc')
     if w:
         cands.append(Path(w))
-    for d in (PANDOC_DIR, OLD_PANDOC_DIR):
+    for d in (PANDOC_DIR, *OLD_PANDOC_DIRS):
         cands.append(d / ('pandoc.exe' if IS_WIN else 'pandoc'))
     if IS_WIN:
         for env in ('LOCALAPPDATA', 'ProgramFiles', 'ProgramFiles(x86)'):
@@ -522,7 +522,7 @@ def open_settings():
     QSettings.setDefaultFormat·setPath 로는 나눌 수 없다. 조직·앱 이름을 주는 생성자는 늘 운영체제의 실제 설정을 쓴다.
     """
     path = os.environ.get('TXT2EPUB_SETTINGS')
-    return QSettings(path, QSettings.IniFormat) if path else QSettings('hossam', 'txt2epub')
+    return QSettings(path, QSettings.IniFormat) if path else QSettings('hossam', update.NAME)
 
 
 class KoreanTranslator(QTranslator):
@@ -2416,7 +2416,7 @@ def write_result(path, result):
 
 
 def parse_args(argv=None):
-    ap = argparse.ArgumentParser(prog='txt2epub', description=APP_TITLE)
+    ap = argparse.ArgumentParser(prog=update.NAME, description=APP_TITLE)
     ap.add_argument('--check', action='store_true', help='pandoc 확인만 하고 종료')
     ap.add_argument('--input')
     ap.add_argument('--output')
@@ -2538,7 +2538,7 @@ def main(argv=None):
     QApplication.setHighDpiScaleFactorRoundingPolicy(Qt.HighDpiScaleFactorRoundingPolicy.PassThrough)
     app = QApplication(sys.argv[:1])
     # 이미 떠 있으면 그 창을 앞으로 띄우고 끝냄. 결과 파일을 달라고 했으면 busy 로 알림
-    instance = single.acquire(single.default_name('txt2epub'))
+    instance = single.acquire(single.default_name(update.NAME))
     if instance is None:
         if args.result_json:
             write_result(args.result_json, {'status': 'busy'})
@@ -2547,9 +2547,12 @@ def main(argv=None):
     use_korean(app)
     app.setStyle('Fusion')
     app.setWindowIcon(QIcon(make_icon_pixmap(256)))
+    carried = carry_over.run()
     settings = open_settings()
     apply_theme(app, settings.value('theme', 'system'))
     w = App(args)
+    if not carried:
+        w.write_log('앞 버전의 설정을 모두 가져오지 못했습니다. 원래 설정은 그대로 있고, 다음에 켤 때 다시 가져옵니다.', 'err')
     QGuiApplication.styleHints().colorSchemeChanged.connect(
         lambda _: w.settings.value('theme', 'system') == 'system' and w.refresh_theme())
     instance.on_message(lambda _: bring_to_front(w))

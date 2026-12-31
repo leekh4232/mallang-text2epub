@@ -9,9 +9,9 @@ import ctypes
 import sys
 from contextlib import contextmanager
 
-SERVICE = "io.github.leekh4232.txt2epub.feedback"
+SERVICE = "io.github.leekh4232.txt2epub.feedback"  # 바꾸면 앞 버전에서 한 로그인을 찾지 못한다
 ACCOUNT = "github"
-LABEL = "Hossam Text2Epub"  # 키체인 접근을 묻는 창과 키체인 앱에 보이는 이름
+LABEL = "말랑말랑 Text2Epub"  # 키체인 접근을 묻는 창과 키체인 앱에 보이는 이름
 
 
 class CredentialError(Exception):

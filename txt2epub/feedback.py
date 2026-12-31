@@ -133,7 +133,7 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
 def _http_post(url: str, data: bytes, headers: dict[str, str]) -> tuple[int, dict, bytes]:
     """(상태 코드, 응답 헤더, 본문). 응답을 받지 못하면 OSError 나 HTTPException."""
     req = urllib.request.Request(url, data=data, method="POST",
-                                 headers={"User-Agent": "txt2epub", **headers})
+                                 headers={"User-Agent": update.NAME, **headers})
     try:
         with urllib.request.build_opener(_Https, _NoRedirect).open(req, timeout=_TIMEOUT) as r:
             return r.status, dict(r.headers), r.read()

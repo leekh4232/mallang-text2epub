@@ -1,4 +1,4 @@
-# PyInstaller 빌드 설정. 맥은 「Hossam Text2Epub.app」, 윈도우는 「Hossam Text2Epub.exe」 한 파일을 만든다.
+# PyInstaller 빌드 설정. 맥은 「말랑말랑 Text2Epub.app」, 윈도우는 「mallang-text2epub.exe」 한 파일을 만든다.
 #   pyinstaller --noconfirm txt2epub.spec
 import os
 import re
@@ -18,20 +18,21 @@ subprocess.run([sys.executable, "-m", "txt2epub", "--make-icon", str(icon)], che
 a = Analysis(["run.py"], pathex=["."], excludes=["tkinter", "pytest"],
              datas=[("txt2epub/resources", "txt2epub/resources")])
 pyz = PYZ(a.pure)
-# 실행 파일 이름. 워크플로가 v0.1.3 까지의 판이 자동 업데이트로 받을 옛 이름(txt2epub) 앱을 따로 빌드할 때 바꾼다
-name = os.environ.get("TXT2EPUB_EXE_NAME", "Hossam Text2Epub")
+# 워크플로가 v0.2.8 까지의 판이 자동 업데이트로 받을 맥 앱을 따로 빌드할 때 준다. 그 판은 앱과 실행 파일을 이 이름으로 찾는다
+legacy = os.environ.get("TXT2EPUB_EXE_NAME")
+name = legacy or "mallang-text2epub"
 
 if sys.platform == "darwin":
     exe = EXE(pyz, a.scripts, [], exclude_binaries=True, name=name, console=False)
     coll = COLLECT(exe, a.binaries, a.datas, name=name)
     app = BUNDLE(
         coll,
-        name=f"{name}.app",
+        name=f"{legacy or '말랑말랑 Text2Epub'}.app",
         bundle_identifier="io.github.leekh4232.txt2epub",
         version=version,
         icon=str(icon),
-        info_plist={"NSHighResolutionCapable": True, "CFBundleName": "Hossam Text2Epub",
-                    "CFBundleDisplayName": "Hossam Text2Epub",
+        info_plist={"NSHighResolutionCapable": True, "CFBundleName": "말랑말랑 Text2Epub",
+                    "CFBundleDisplayName": "말랑말랑 Text2Epub",
                     # 파일 창의 단추(열기·저장)를 한국어로 나오게 한다
                     "CFBundleDevelopmentRegion": "ko", "CFBundleLocalizations": ["ko"],
                     "LSApplicationCategoryType": "public.app-category.productivity"},

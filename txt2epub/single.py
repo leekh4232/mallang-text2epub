@@ -16,6 +16,8 @@ from typing import Callable
 from PySide6.QtCore import QDir, QLockFile
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 
+from . import update
+
 
 def default_name(app: str) -> str:
     try:
@@ -32,7 +34,7 @@ def _place(filename: str) -> str:
     """
     if sys.platform != "darwin":
         return QDir(QDir.tempPath()).filePath(filename)
-    folder = Path.home() / ".config" / "txt2epub"
+    folder = Path.home() / ".config" / update.NAME
     folder.mkdir(parents=True, exist_ok=True)
     return str(folder / filename)
 
