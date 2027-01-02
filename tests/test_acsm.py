@@ -281,7 +281,7 @@ def test_tab_registers_and_downloads_several_books(server, qapp, tmp_path, monke
     assert tab.account_hint.text().startswith(EMAIL) and "다른 계정" in refused.detail
     assert tab.bar.text.text() == "끝남 · 3권 받음, 1권 받지 못함"
     assert tab.bar.run.text() == "실패한 1권 다시 받기" and tab.loading.isHidden()
-    assert tab.banner.title.text() == "3권을 받았습니다. 1권은 받지 못했습니다."
+    assert tab.banner.title.text() == "3권을 받았습니다. 1권은 받지 못했습니다"
     assert tab.banner.text.text() == "EPUB 1권, PDF 2권 · ACSM 파일과 같은 폴더"
 
     assert epub.saved.name == "날개ㅣ이상 (2).epub" and taken.read_text() == "먼저 있던 파일"

@@ -184,6 +184,7 @@ class RegisterDialog(QDialog):
         lay = QVBoxLayout(box)
         lay.setContentsMargins(14, 12, 14, 12)
         lay.setSpacing(8)
+        radio.setStyleSheet("font-weight: 700;")
         lay.addWidget(radio)
         inner = QVBoxLayout()
         inner.setContentsMargins(23, 0, 0, 0)
@@ -409,6 +410,7 @@ class AcsmTab(QWidget):
     def _row(self, book: Book) -> QFrame:
         row = QFrame()
         row.setObjectName("bookrow")
+        row.setProperty("first", book is self.books[0])  # 목록 상자의 둥근 모서리를 덮지 않게 한다
         lay = QHBoxLayout(row)
         lay.setContentsMargins(14, 10, 8, 10)
         lay.setSpacing(12)
@@ -547,13 +549,13 @@ class AcsmTab(QWidget):
                 book.state, book.note = "ready", "받을 준비됨"
         self._show_books()
         done, failed = self._count("done"), self._count("failed")
-        title = " ".join(filter(None, (f"{done}권을 받았습니다." if done else "",
-                                       f"{failed}권은 받지 못했습니다." if failed else "",
-                                       "받기를 취소했습니다." if cancelled else "")))
+        title = ". ".join(filter(None, (f"{done}권을 받았습니다" if done else "",
+                                       f"{failed}권은 받지 못했습니다" if failed else "",
+                                       "받기를 취소했습니다" if cancelled else "")))
         kinds = [f"{kind} {count}권" for kind in ("EPUB", "PDF")
                  if (count := sum(book.state == "done" and book.format == kind for book in self.books))]
         where = self.folder.text().strip() or SAME_FOLDER
-        actions = [("폴더 열기", self.open_folder, "primary")] if done else []
+        actions = [("폴더 열기", self.open_folder, None)] if done else []
         self.banner.show_msg("warn" if done and failed or cancelled else "err" if failed else "ok", title,
                              f"{', '.join(kinds)} · {where}" if done else "", actions)
         QApplication.alert(self.window_)

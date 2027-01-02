@@ -476,6 +476,7 @@ QPushButton[kind="primary"]:hover { background: $accent_hover; border-color: $ac
 QPushButton[kind="primary"]:disabled { background: $track; border-color: $track; color: $faint; }
 QPushButton[kind="ghost"] { background: transparent; border: none; color: $sub; padding: 6px 10px; }
 QPushButton[kind="ghost"]:hover { color: $text; background: $surface2; }
+QPushButton[kind="ghost"]:disabled { color: $faint; background: transparent; }
 QPushButton[kind="danger"] { color: $err; }
 QPushButton[kind="danger"]:hover { border-color: $err; }
 QPushButton[kind="danger"]:disabled { color: $faint; }
@@ -513,6 +514,7 @@ QFrame#radiocard[chosen="true"] { background: $accent_soft; border-color: $accen
 QScrollArea#books { background: $surface2; border: 1px solid $border; border-radius: 11px; }
 QFrame#nobooks { border: 2px dashed $border; border-radius: 10px; }
 QFrame#bookrow { background: $surface; border: none; border-bottom: 1px solid $border; }
+QFrame#bookrow[first="true"] { border-top-left-radius: 10px; border-top-right-radius: 10px; }
 QLabel#bookname { font-size: 14px; font-weight: 700; }
 QLabel#format { background: $accent_soft; color: $accent; border-radius: 6px; padding: 3px 0; font-size: 12px; font-weight: 700; }
 QLabel#state { font-weight: 600; }
