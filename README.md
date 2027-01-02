@@ -1,6 +1,6 @@
 # 말랑말랑 Text2Epub
 
-소설 txt 원고의 권·장·회차 제목을 찾아 목차를 만들고, 표지와 글꼴을 담은 EPUB 전자책으로 바꾸는 프로그램입니다. macOS 와 Windows 에서 쓸 수 있습니다. 변환은 내 컴퓨터에서 하고, 원고를 어디에도 올리지 않습니다. 서점에서 받은 ACSM 파일로 책을 내려받는 기능도 있습니다.
+소설 txt 원고의 권·장·회차 제목을 찾아 목차를 만들고, 표지와 글꼴을 담은 EPUB 전자책으로 바꾸는 프로그램입니다. macOS 와 Windows 에서 쓸 수 있습니다. 원고 변환은 내 컴퓨터에서 하고, 원고를 어디에도 올리지 않습니다. 서점에서 받은 ACSM 파일로 DRM 이 걸린 책을 내려받는 기능도 있으며, 이 기능만 ByteBooks 와 서점 서버에 접속합니다.
 
 - 소개 페이지: <https://hossam.kr/apps/mallang-text2epub/>
 - 사용법 매뉴얼: <https://hossam.kr/apps/mallang-text2epub/manual.html> (그림과 예제 파일로 따라 하기)
@@ -176,7 +176,7 @@ ACSM 파일은 책이 아니라 책을 내려받는 데 쓰는 작은 표입니�
 3. 저장 폴더 확인. 기본은 ACSM 파일과 같은 폴더이고, 같은 이름의 파일이 있으면 덮어쓰지 않고 번호 추가
 4. 「내려받기 시작」 누르기. 한 권이 실패해도 나머지는 계속 받고, 실패한 책만 다시 받기 가능
 
-ByteBooks 는 2026년에 Adobe 에서 이 서비스를 넘겨받은 곳입니다. 계정은 [ByteBooks 가입 페이지](https://dtsbytebooks.com/register)에서 만듭니다.
+ByteBooks 는 2026년에 Adobe 에서 이 서비스를 넘겨받은 곳입니다. 계정은 [ByteBooks 가입 페이지](https://dtsbytebooks.com/register)에서 만듭니다. Adobe ID 를 쓰던 이메일이면 [계정 옮기기 안내](https://dtsbytebooks.com/transition-help)에서 「Already have an Adobe ID account」를 골라 ByteBooks 비밀번호를 먼저 정합니다. Adobe 비밀번호로는 등록할 수 없습니다.
 
 ### 알아 둘 점
 
@@ -184,6 +184,7 @@ ByteBooks 는 2026년에 Adobe 에서 이 서비스를 넘겨받은 곳입니다
 - **기기 수 제한:** 계정마다 등록할 수 있는 기기 수에 제한
 - **계정 없는 등록:** 받은 책이 이 컴퓨터의 등록 자료에 묶이며, 자료가 없어지면 다시 열기 불가
 - **비밀번호:** 등록할 때 HTTPS 로만 보내고 저장이나 기록 없음
+- **접속하는 곳:** ByteBooks 의 등록 서버와 ACSM 파일에 적힌 서점 서버. 기기 등록과 내려받기에 필요한 계정 정보와 기기 정보만 보내고, 「원고 변환」의 원고는 보내지 않음
 - **서점 연결:** HTTPS 우선 연결, HTTPS 를 지원하지 않는 서점에만 HTTP 사용
 
 등록 자료는 `~/.config/mallang-text2epub/acsm` 에만 두고 본인만 읽을 수 있는 권한으로 만듭니다. 계정 이메일과 이 컴퓨터의 열쇠가 들어 있으니 남에게 보내지 마세요. 「계정 바꾸기」로 다시 등록하면 앞의 자료를 같은 폴더에 날짜를 붙여 남깁니다.
