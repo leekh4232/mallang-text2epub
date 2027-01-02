@@ -234,6 +234,26 @@ def test_cancelling_leaves_nothing_behind(server, tmp_path):
     assert not list(out.iterdir())
 
 
+def test_a_failed_registration_does_not_squeeze_the_inputs(server, qapp):
+    window = app_mod.App(app_mod.parse_args([]))
+    dialog = acsm_ui.RegisterDialog(window)
+    dialog.show()
+    qapp.processEvents()
+    before, edits = dialog.height(), (dialog.email, dialog.password)
+    for reason in (acsm.explain(adept.AdeptError("E_ADEPT_RESET_PW_REQUIRED")), "짧은 까닭"):
+        dialog._finished(None, reason)
+        qapp.processEvents()
+        assert all(edit.height() == edit.sizeHint().height() for edit in edits)
+        assert dialog.status.height() >= dialog.status.heightForWidth(dialog.status.width())
+        assert dialog.height() == before + dialog.status.height() + dialog.layout().spacing()
+    dialog.status.hide()
+    qapp.processEvents()
+    assert dialog.height() == before
+    dialog.close()
+    window.poller.stop()
+    window.close()
+
+
 def test_tab_registers_and_downloads_several_books(server, qapp, tmp_path, monkeypatch):
     def pump(until):
         end = time.time() + 20

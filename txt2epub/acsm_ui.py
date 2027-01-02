@@ -178,6 +178,13 @@ class RegisterDialog(QDialog):
         self.password.textChanged.connect(self._sync)
         self._sync()
 
+    def event(self, e: QEvent) -> bool:
+        handled = super().event(e)
+        if e.type() in (QEvent.Type.Show, QEvent.Type.LayoutRequest):  # 글이 나타나거나 바뀌거나 사라질 때마다 온다
+            # 줄이 바뀌는 글의 높이는 창이 스스로 맞추지 않아, 그대로 두면 입력칸이 눌린다
+            self.setFixedHeight(self.layout().totalHeightForWidth(self.width()))
+        return handled
+
     def _option(self, radio: QRadioButton, hint: str, *fields: QLineEdit) -> QFrame:
         box = QFrame()
         box.setObjectName("radiocard")

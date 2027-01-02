@@ -25,7 +25,12 @@ _REASONS = {
     "E_LIC_ALREADY_RETURNED": "이미 반납한 책입니다",
     "E_AUTH_FAILED": "이메일이나 비밀번호가 맞지 않습니다",
     "E_AUTH_BAD_DEVICE_KEY_OR_PKCS12": "이메일이나 비밀번호가 맞지 않습니다",
-    "E_ADEPT_RESET_PW_REQUIRED": "Adobe 계정으로는 등록할 수 없습니다. 같은 이메일로 ByteBooks 계정을 만든 뒤 다시 등록하세요",
+    # Adobe ID 를 ByteBooks 로 옮기지 않았거나 ByteBooks 비밀번호를 정하지 않은 이메일. Adobe 비밀번호를 바꿔도 풀리지 않는다
+    #   https://help.overdrive.com/en-us/2335.htm
+    #   https://kb.datalogics.com/article/e_adept_reset_pw_required-when-attempting-to-create-a-bytebooks-id-from-an-existing-adobe-id-183.html
+    "E_ADEPT_RESET_PW_REQUIRED": "이 이메일은 ByteBooks 비밀번호를 먼저 정해야 합니다. Adobe 비밀번호로는 등록할 수 없습니다. "
+                                 "dtsbytebooks.com/transition-help 에서 「Already have an Adobe ID account」를 고르고 "
+                                 "같은 이메일로 비밀번호를 정한 뒤, 그 비밀번호로 등록하세요",
     adept.REFUSED_KEY: "서버가 이 컴퓨터의 등록을 받아 주지 않았습니다. 기기 등록을 다시 해 보세요",
     "E_TOO_MANY_ACTIVATIONS": "이 계정으로 등록할 수 있는 기기 수를 넘었습니다",
     "E_ACT_TOO_MANY_ACTIVATIONS": "이 계정으로 등록할 수 있는 기기 수를 넘었습니다",
