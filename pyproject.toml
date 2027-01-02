@@ -8,7 +8,8 @@ version = "0.2.9"
 description = "Markdown·TXT 원고를 EPUB 전자책으로 만드는 데스크톱 프로그램 (PySide6, pandoc)"
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = ["PySide6-Essentials>=6.6", "truststore>=0.9"]
+# cryptography: 47 부터 NoDigestInfo 가 있다. ACSM 서버가 쓰는 오래된 방식(RSA 1024, RC2)이 빠질 수 있어 확인한 판까지만 쓴다
+dependencies = ["PySide6-Essentials>=6.6", "truststore>=0.9", "cryptography>=47,<52"]
 
 [project.optional-dependencies]
 dev = ["pytest>=8", "pyinstaller>=6.6", "pillow>=10"]

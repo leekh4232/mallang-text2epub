@@ -1,6 +1,6 @@
 # 말랑말랑 Text2Epub
 
-소설 txt 원고의 권·장·회차 제목을 찾아 목차를 만들고, 표지와 글꼴을 담은 EPUB 전자책으로 바꾸는 프로그램입니다. macOS 와 Windows 에서 쓸 수 있습니다. 변환은 내 컴퓨터에서 하고, 원고를 어디에도 올리지 않습니다.
+소설 txt 원고의 권·장·회차 제목을 찾아 목차를 만들고, 표지와 글꼴을 담은 EPUB 전자책으로 바꾸는 프로그램입니다. macOS 와 Windows 에서 쓸 수 있습니다. 변환은 내 컴퓨터에서 하고, 원고를 어디에도 올리지 않습니다. 서점에서 받은 ACSM 파일로 책을 내려받는 기능도 있습니다.
 
 - 소개 페이지: <https://hossam.kr/apps/mallang-text2epub/>
 - 사용법 매뉴얼: <https://hossam.kr/apps/mallang-text2epub/manual.html> (그림과 예제 파일로 따라 하기)
@@ -136,7 +136,7 @@ xattr -dr com.apple.quarantine "/Applications/말랑말랑 Text2Epub.app"
 
 ### 화면에서 변환
 
-1. 「파일」 탭에서 원고(md 또는 txt)를 고릅니다. 창으로 끌어다 놓아도 됩니다.
+1. 「원고 변환」의 「파일」 탭에서 원고(md 또는 txt)를 고릅니다. 창으로 끌어다 놓아도 됩니다.
 2. 표지 그림을 고릅니다. 원고와 같은 폴더에 `cover.png`·`cover.jpg` 가 있으면 자동으로 잡습니다. 다른 원고로 바꿨는데 그 폴더에 없으면 앞 책의 표지를 비웁니다.
 3. 「메타데이터」 탭에서 제목·작가 등을 확인합니다. md 앞머리(YAML)에 적어 둔 값은 자동으로 채웁니다.
 4. 「변환 시작」을 누릅니다. 원고 옆에 EPUB 이 만들어집니다. txt 를 고르면 `원고이름.epub`, 앞머리에 제목이 있는 md 를 고르면 `도서명ㅣ작가명.epub` 입니다. 「파일」 탭의 「저장할 EPUB」에서 바꿀 수 있습니다.
@@ -162,6 +162,31 @@ txt 원고에서 아래와 같은 제목 줄을 찾아 권·장·회차 제목�
 - 기본 스타일은 본문 Noto Serif KR, 제목 Pretendard, 영문 Crimson 입니다. 세 글꼴을 EPUB 안에 담습니다.
 - 「스타일·글꼴」 탭에서 스타일시트(CSS)를 다른 파일로 바꾸거나 담을 글꼴을 더하고 뺄 수 있습니다.
 - 다른 글꼴을 책에 담을 때는 그 글꼴의 라이선스가 전자책에 담는 것을 허용하는지 확인해 주세요.
+
+## ACSM 받기
+
+ACSM 파일은 책이 아니라 책을 내려받는 데 쓰는 작은 표입니다. 「ACSM 받기」 탭은 Adobe 프로그램 없이 이 표로 EPUB 이나 PDF 를 내려받습니다. 본인이 사거나 빌린 책에만 사용해 주세요.
+
+**받은 책에는 DRM 이 그대로 걸려 있습니다.** 말랑말랑 Text2Epub 에는 DRM 을 지우거나 푸는 기능이 없고, 대부분의 리더에서 받은 책이 열리지 않습니다.
+
+### 받는 방법
+
+1. 「ACSM 받기」 탭에 ACSM 파일 끌어다 놓기, 또는 「파일 추가」로 고르기. 여러 개를 한꺼번에 추가 가능
+2. 처음 한 번만 「등록하기」로 이 컴퓨터 등록. ByteBooks 계정으로 등록과 계정 없이 등록 중에서 선택
+3. 저장 폴더 확인. 기본은 ACSM 파일과 같은 폴더이고, 같은 이름의 파일이 있으면 덮어쓰지 않고 번호 추가
+4. 「내려받기 시작」 누르기. 한 권이 실패해도 나머지는 계속 받고, 실패한 책만 다시 받기 가능
+
+ByteBooks 는 2026년에 Adobe 에서 이 서비스를 넘겨받은 곳입니다. 계정은 [ByteBooks 가입 페이지](https://dtsbytebooks.com/register)에서 만듭니다.
+
+### 알아 둘 점
+
+- **계정 차단 위험:** Adobe 와 ByteBooks 가 승인한 프로그램이 아니어서 계정이 차단될 가능성
+- **기기 수 제한:** 계정마다 등록할 수 있는 기기 수에 제한
+- **계정 없는 등록:** 받은 책이 이 컴퓨터의 등록 자료에 묶이며, 자료가 없어지면 다시 열기 불가
+- **비밀번호:** 등록할 때 HTTPS 로만 보내고 저장이나 기록 없음
+- **서점 연결:** HTTPS 우선 연결, HTTPS 를 지원하지 않는 서점에만 HTTP 사용
+
+등록 자료는 `~/.config/mallang-text2epub/acsm` 에만 두고 본인만 읽을 수 있는 권한으로 만듭니다. 계정 이메일과 이 컴퓨터의 열쇠가 들어 있으니 남에게 보내지 마세요. 「계정 바꾸기」로 다시 등록하면 앞의 자료를 같은 폴더에 날짜를 붙여 남깁니다.
 
 ## 명령줄
 
@@ -335,6 +360,17 @@ EPUB 변환은 [pandoc](https://pandoc.org/)(GPL-2.0-or-later)이 합니다. 말
 
 화면은 [Qt for Python(PySide6)](https://doc.qt.io/qtforpython-6/)으로 만들었습니다. PySide6 와 Qt 는 LGPL-3.0 을 따르며, 배포 파일에 그 라이브러리가 함께 들어 있습니다.
 
+### ACSM 받기
+
+서버와 통신하는 `txt2epub/adept.py` 는 아래 두 프로젝트의 코드를 Python 으로 옮기고 고친 것입니다. 이 파일만 LGPL-3.0-or-later 를 따르며, 라이선스 전문은 `txt2epub/resources/adept-LICENSE.txt` 에 있습니다. libgourou 의 DRM 제거 코드는 옮기지 않았습니다.
+
+| 오픈소스 | 쓰는 곳 | 라이선스 |
+| --- | --- | --- |
+| [libgourou](https://forge.soutade.fr/soutade/libgourou) | 기기 등록과 내려받기 | LGPL-3.0-or-later |
+| [Shelve](https://github.com/jspekken/shelve) | ByteBooks 서버 대응 | MIT |
+
+암호 계산은 [cryptography](https://github.com/pyca/cryptography)(Apache-2.0 또는 BSD-3-Clause)가 합니다. 배포 파일에는 이 라이브러리와 그 안의 [OpenSSL](https://www.openssl.org/)(Apache-2.0), [cffi](https://github.com/python-cffi/cffi)(MIT-0)가 함께 들어 있습니다. 라이선스 전문은 `txt2epub/resources/cryptography-LICENSE.txt` 에 있습니다.
+
 ### 라이선스
 
-말랑말랑 Text2Epub 의 소스는 MIT 라이선스를 따릅니다. 자세한 내용은 [LICENSE](LICENSE)에 있습니다. 위에 적은 글꼴과 스타일시트는 각자의 라이선스를 따릅니다.
+말랑말랑 Text2Epub 의 소스는 MIT 라이선스를 따릅니다. 자세한 내용은 [LICENSE](LICENSE)에 있습니다. 위에 적은 글꼴과 스타일시트, `txt2epub/adept.py` 는 각자의 라이선스를 따릅니다.

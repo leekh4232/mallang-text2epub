@@ -487,6 +487,9 @@ QTabBar::tab { background: transparent; color: $sub; padding: 9px 14px; border: 
     border-bottom: 2px solid transparent; font-weight: 700; }
 QTabBar::tab:selected { color: $text; border-bottom: 2px solid $accent; }
 QTabBar::tab:hover { color: $text; }
+QTabWidget#pages::pane { border-top: 1px solid $border; }
+QTabBar#pages { font-size: 15px; }
+QTabBar#pages::tab { padding: 10px 20px; border-bottom-width: 3px; }
 QProgressBar { background: $track; border: none; border-radius: 5px; max-height: 10px; min-height: 10px; color: transparent; }
 QProgressBar::chunk { background: $accent; border-radius: 5px; }
 QProgressBar#thin { max-height: 4px; min-height: 4px; border-radius: 2px; }
@@ -506,6 +509,15 @@ QLabel#mark { font-size: 16px; font-weight: 800; }
 QLabel#mark[tone="ok"] { color: $ok; } QLabel#mark[tone="warn"] { color: $warn; }
 QLabel#mark[tone="err"] { color: $err; } QLabel#mark[tone="info"] { color: $info; }
 QFrame#radiocard { background: $surface2; border: 1px solid $border; border-radius: 11px; }
+QFrame#radiocard[chosen="true"] { background: $accent_soft; border-color: $accent; }
+QScrollArea#books { background: $surface2; border: 1px solid $border; border-radius: 11px; }
+QFrame#nobooks { border: 2px dashed $border; border-radius: 10px; }
+QFrame#bookrow { background: $surface; border: none; border-bottom: 1px solid $border; }
+QLabel#bookname { font-size: 14px; font-weight: 700; }
+QLabel#format { background: $accent_soft; color: $accent; border-radius: 6px; padding: 3px 0; font-size: 12px; font-weight: 700; }
+QLabel#state { font-weight: 600; }
+QLabel#state[tone="sub"] { color: $sub; } QLabel#state[tone="ok"] { color: $ok; } QLabel#state[tone="err"] { color: $err; }
+QLabel#caution { background: $warn_soft; color: $warn; border-radius: 9px; padding: 9px 12px; font-size: 12px; }
 QMenu { background: $surface; border: 1px solid $border; border-radius: 10px; padding: 6px; }
 QMenu::item { padding: 7px 18px; border-radius: 6px; }
 QMenu::item:selected { background: $accent_soft; }
@@ -633,6 +645,33 @@ def button(text, kind=None, tip=None, slot=None):
         b.clicked.connect(slot)
     b.setCursor(Qt.PointingHandCursor)
     return b
+
+
+class BottomBar(QFrame):
+    """창 아래의 진행 상황과 단추."""
+
+    def __init__(self, folder_text, open_folder, cancel, run_text, run):
+        super().__init__()
+        self.setObjectName('card')
+        bl = QHBoxLayout(self)
+        bl.setContentsMargins(16, 12, 14, 12)
+        bl.setSpacing(14)
+        pcol = QVBoxLayout()
+        pcol.setSpacing(6)
+        self.text = label('대기 중', 'sub')
+        self.progress = QProgressBar()
+        self.progress.setRange(0, 1000)
+        self.progress.setTextVisible(False)
+        pcol.addWidget(self.text)
+        pcol.addWidget(self.progress)
+        bl.addLayout(pcol, 1)
+        bl.addWidget(button(folder_text, 'ghost', slot=open_folder))
+        self.cancel = button('취소', 'danger', slot=cancel)
+        self.cancel.setEnabled(False)
+        bl.addWidget(self.cancel)
+        self.run = button(run_text, 'primary', slot=run)
+        self.run.setMinimumWidth(150)
+        bl.addWidget(self.run)
 
 
 class CoverView(QLabel):
@@ -781,7 +820,7 @@ class UpdateDialog(QDialog):
         self.setWindowTitle('업데이트')
         self.setMinimumSize(560, 460)
         self.release = release
-        self.busy = busy or (lambda: False)   # 변환 중인지 (변환 중에는 프로그램을 닫지 않는다)
+        self.busy = busy or (lambda: False)   # 변환하거나 책을 받는 중인지 (그동안은 프로그램을 닫지 않는다)
         self.target = update.install_target()
         self.asset = update.pick_asset(release)
         self.restart = False
@@ -850,7 +889,7 @@ class UpdateDialog(QDialog):
 
     def start(self):
         if self.busy():
-            QMessageBox.information(self, '업데이트', '변환이 진행 중입니다. 변환이 끝난 뒤 업데이트하세요.')
+            QMessageBox.information(self, '업데이트', '변환이 진행 중이거나 책을 받는 중입니다. 끝난 뒤 업데이트하세요.')
             return
         self.stop.clear()
         self.set_busy(True)
@@ -984,7 +1023,7 @@ class App(QMainWindow):
         tcol = QVBoxLayout()
         tcol.setSpacing(0)
         tcol.addWidget(label(APP_TITLE, 'h1'))
-        tcol.addWidget(label('Markdown·TXT 원고를 내장 글꼴·스타일을 담은 전자책(EPUB)으로 만듭니다', 'sub', wrap=True))
+        tcol.addWidget(label('원고를 전자책으로 만들고, 구매한 책의 ACSM을 파일로 받습니다', 'sub', wrap=True))
         top.addLayout(tcol, 1)
         self.chip = label('pandoc 확인 중…', 'chip')
         top.addWidget(self.chip, 0, Qt.AlignVCenter)
@@ -996,6 +1035,27 @@ class App(QMainWindow):
         top.addWidget(button('도움말', 'ghost', '사용법 매뉴얼을 웹 브라우저로 열기', self.open_manual))
         lay.addLayout(top)
 
+        from .acsm_ui import AcsmTab   # 그 모듈이 이 모듈의 부품을 쓰므로 여기서 불러온다
+        self.acsm = AcsmTab(self)
+        self.pages = QTabWidget()
+        self.pages.setObjectName('pages')
+        self.pages.tabBar().setObjectName('pages')
+        self.pages.addTab(self.convert_page(), '원고 변환')
+        self.pages.addTab(self.acsm, 'ACSM 받기')
+        lay.addWidget(self.pages, 1)
+
+        geo = self.settings.value('geometry')
+        if geo:
+            self.restoreGeometry(geo)
+        else:
+            fit_screen(self, 1200, 800)
+        self.setMinimumSize(840, 420)   # 배율이 높은 노트북(1080p 의 200% 는 960×540)에서도 아래 단추가 보이는 크기
+
+    def convert_page(self):
+        page = QWidget()
+        lay = QVBoxLayout(page)
+        lay.setContentsMargins(0, 12, 0, 0)
+        lay.setSpacing(12)
         self.pandoc_banner = Banner()
         lay.addWidget(self.pandoc_banner)
         self.result_banner = Banner()
@@ -1021,34 +1081,10 @@ class App(QMainWindow):
         split.setSizes([330, 820])
         lay.addWidget(split, 1)
 
-        bcard = card()
-        bl = QHBoxLayout(bcard)
-        bl.setContentsMargins(16, 12, 14, 12)
-        bl.setSpacing(14)
-        pcol = QVBoxLayout()
-        pcol.setSpacing(6)
-        self.v_progress = label('대기 중', 'sub')
-        self.progress = QProgressBar()
-        self.progress.setRange(0, 1000)
-        self.progress.setTextVisible(False)
-        pcol.addWidget(self.v_progress)
-        pcol.addWidget(self.progress)
-        bl.addLayout(pcol, 1)
-        bl.addWidget(button('결과 폴더 열기', 'ghost', slot=self.open_out_dir))
-        self.btn_cancel = button('취소', 'danger', slot=self.cancel)
-        self.btn_cancel.setEnabled(False)
-        bl.addWidget(self.btn_cancel)
-        self.btn_run = button('변환 시작', 'primary', slot=self.start)
-        self.btn_run.setMinimumWidth(150)
-        bl.addWidget(self.btn_run)
-        lay.addWidget(bcard)
-
-        geo = self.settings.value('geometry')
-        if geo:
-            self.restoreGeometry(geo)
-        else:
-            fit_screen(self, 1200, 800)
-        self.setMinimumSize(840, 420)   # 배율이 높은 노트북(1080p 의 200% 는 960×540)에서도 아래 단추가 보이는 크기
+        bar = BottomBar('결과 폴더 열기', self.open_out_dir, self.cancel, '변환 시작', self.start)
+        self.v_progress, self.progress, self.btn_cancel, self.btn_run = bar.text, bar.progress, bar.cancel, bar.run
+        lay.addWidget(bar)
+        return page
 
     def scrolled(self, w):
         s = QScrollArea()
@@ -1360,7 +1396,8 @@ class App(QMainWindow):
             elif manual:
                 QMessageBox.information(self, '업데이트 확인', f'지금 쓰는 {__version__} 이 가장 새 버전입니다.')
             return
-        d = UpdateDialog(self, release, __version__, busy=lambda: bool(self.worker and self.worker.is_alive()))
+        d = UpdateDialog(self, release, __version__,
+                         busy=lambda: self.acsm.busy or bool(self.worker and self.worker.is_alive()))
         d.exec()
         if d.skipped:
             self.settings.setValue('update_skipped', release.version)
@@ -1700,6 +1737,13 @@ class App(QMainWindow):
     def dropEvent(self, e):
         fonts = []
         paths = [Path(u.toLocalFile()) for u in e.mimeData().urls()]
+        tickets = [p for p in paths if p.suffix.lower() == '.acsm']
+        if tickets:
+            paths = [p for p in paths if p not in tickets]
+            self.pages.setCurrentWidget(self.acsm)
+            self.acsm.add(tickets)
+        elif paths:
+            self.pages.setCurrentIndex(0)
         # 원고를 먼저 연다. 함께 놓은 표지를 앞 책의 표지로 알고 비우지 않게 하려는 것이다
         for p in sorted(paths, key=lambda p: p.suffix.lower() not in INPUT_EXTS):
             ext = p.suffix.lower()
@@ -2401,6 +2445,9 @@ class App(QMainWindow):
             self.cancel()
             self.worker.join(timeout=10)  # 만들던 파일을 지울 시간을 줌
             self.record_result('cancelled', message='변환 중 창을 닫음')
+        if not self.acsm.confirm_close():
+            e.ignore()
+            return
         if not self.recorded:   # 지난번 결과가 남아 있으면 이번 결과로 잘못 읽힌다
             self.record_result('closed', message='변환하지 않고 창을 닫음')
         if self.tmpdir:
